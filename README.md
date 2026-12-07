@@ -124,7 +124,8 @@ Measured on the machine above, stages run one at a time:
 | `10_model_tests.R` | < 0.1 min | < 0.1 min | |
 | `11_base_year_sensitivity.R` | 0.1 min | 0.1 min | |
 | `12_group_figures.R` | < 0.1 min | < 0.1 min | |
-| **Total** | **about 12 min** | **about 15 min** | Add about 15 min in either mode to recompute the permutation draws. A clean-room default run on 13 October 2026 that recomputed both draw files took 20.3 min (stage 04: 6.9 min; stage 08: 10.6 min; stage 09: 2.1 min; peak resident memory 6.53 GB) |
+| `15_model_frontier.R` | < 0.1 min | < 0.1 min | |
+| **Total** | **about 12 min** | **about 15 min** | Add about 15 min in either mode to recompute the permutation draws. A clean-room default run on 13 October 2026 that recomputed both draw files took 20.3 min (stage 04: 6.9 min; stage 08: 10.6 min; stage 09: 2.1 min; peak resident memory 6.53 GB). A clean-room from-raw run on 7 December 2026 that recomputed both draw files took 39.3 min (stage 04: 7.0 min; stage 08: 24.3 min; stage 09: 5.9 min) |
 
 (Per-stage times measured on 29 September 2026: a default-mode run from stage 03 with the shipped draws, and a from-raw run in a fresh copy of this folder with the draws deleted. The 13 October 2026 clean-room total is in the last row.)
 
@@ -205,8 +206,9 @@ Each stage runs in a fresh R process, in the order below (stage 06 is an interna
 | 11 | `code/10_model_tests.R` | `simple_panel_wgi.csv`, `output/fits/` | `model_tests/` |
 | 12 | `code/11_base_year_sensitivity.R` | `simple_panel_wgi.csv`, `output/fits/` | `base_year/` |
 | 13 | `code/12_group_figures.R` | `simple_panel_wgi.csv` | `output/figures/group/` |
+| 14 | `code/15_model_frontier.R` | none (model primitives; deterministic) | `output/figures/model/nap_frontier_coords.tex` (frontier of Figure 1, panel (c)) |
 
-`code/diagnostics/crs_commitment_date_check.py` (Python 3, standard library; from-raw only, about 15 s) is not part of `run_all.R`. It scans the raw 2021–2024 CRS files and writes `output/logs/diag_crs_commitment_dates.log`, the source of the commitment-date figures in the timing appendix (Appendix C, "Timing: adopters-only comparisons and the 2020–21 window").
+`code/diagnostics/crs_commitment_date_check.py` (Python 3, standard library; from-raw only, about 15 s) is not part of `run_all.R`. It scans the raw 2021–2024 CRS files and writes `output/logs/diag_crs_commitment_dates.log`, the source of the commitment-date figures in the timing appendix (Appendix C.10, "Adopters-only comparisons and the 2020–21 window").
 
 `code/functions/pretrend_test.R` holds the joint Wald pre-trend test (`compute_pretrend_test()`). Stages 03, 04, 05, 07, 09, 11 and 13 source it, so every pre-trend statistic in the paper comes from one function. It inverts the pre-treatment covariance block with `solve()` at full rank, and with an SVD pseudo-inverse otherwise, in which case the test's degrees of freedom are the block's numerical rank. `code/functions/read_headline_fit.R` reads the headline fits that stage 03 stores in `output/fits/`; stages 04, 05, 07, 08, 09, 10, 11, 13 and 14 report the headline specification (ATT, SE, pre-trend test) from them instead of re-estimating it. Stage 04 stores the placebo and mitigation fits (read by 05 and 13) and the robustness rows it estimates (read by 13) and stage 07 the within-country share fits (read by 04, 08, 11 and 13), which is why 07 runs right after 03. `code/functions/simple_att_event_weights.R` gives the event-time weights that reproduce a simple ATT, the target of the HonestDiD analyses (stages 03 and 07). `code/functions/mde.R` holds the one minimum-detectable-effect formula, $(z_{0.975} + z_{0.80}) \times$ SE $= 2.8016 \times$ SE, used by stages 03, 05, 13 and 14. `code/functions/make_wide_table.R` builds the wide tables of simple ATTs across outcomes (Table 2 in stage 03, the retained-cohorts table in stage 04, the donor-type table in stage 05) and estimates the not-yet-treated, India, balanced-panel and 2010-panel rows of the robustness summary (stage 04). `code/functions/within_share.R` defines the within-country share $100 \times E/S$ (stages 04, 07, 11 and 13), and `code/functions/es_plot_fig2.R` draws the single-outcome event-study figures in the style of Figure 2 (stages 04 and 07). `code/functions/make_country_id.R` builds the unit identifiers (see "Locale" above) and `code/functions/crs_positive.R` the zero/positive split of summed CRS amounts (stages 01, 02, 03, 04, 05, 07, 08, 11 and 13), with a tolerance for the residue that offsetting negative CRS records can leave.
 
@@ -231,7 +233,7 @@ Processed data files (`data/processed/`): `simple_panel_wgi.csv` (estimation pan
 
 ## List of tables and figures
 
-Numbers refer to the paper as compiled on 13 October 2026 (Appendix A: model; Appendix B: data; Appendix C: supplementary estimation results). All files are in `output/`.
+Numbers refer to the submitted paper (Appendix A: data; Appendix B: model proofs and empirical checks; Appendix C: supplementary estimation results). All files are in `output/`.
 
 | Exhibit | Location | File in `output/` | Produced by |
 |---|---|---|---|
@@ -302,7 +304,7 @@ Numbers refer to the paper as compiled on 13 October 2026 (Appendix A: model; Ap
 | Table C.31 | Appendix | `tables/anticipation/att_placebo_ladder.tex` | `code/13_cohort_anticipation.R` |
 | Figure C.9 | Appendix | `figures/placebo/did_placebo_es.png` | `code/04_robustness.R` |
 
-Table 1 (mapping of the IPCC AR6 risk components onto aid-allocation roles) is typed directly in the manuscript and is not produced by code. Every other table and figure is listed above.
+Table 1 (mapping of the IPCC AR6 risk components onto aid-allocation roles) is typed directly in the manuscript and is not produced by code. Figure 1 (model illustration, Section 3) is drawn in TikZ by `output/figures/nap_model_channels.tex`: panels (a) and (b) are computed in closed form in that file, and panel (c) reads the frontier from `output/figures/model/nap_frontier_coords.tex`, written by `code/15_model_frontier.R`. Compile it standalone with pdfLaTeX from `output/figures/`. Every other table and figure is listed above.
 
 ## Licence
 

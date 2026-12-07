@@ -1,0 +1,192 @@
+% Figure fig:nap_model_channels (Section 3.3): panels (a)-(b) illustrate
+% Lemmas 1-2, panel (c) plots the frontier of Proposition 2.
+% Canonical source for standalone and embedded use.
+%
+% Standalone: compile this file with pdfLaTeX from the folder that contains
+% it (paper/Figures/; output/figures/ in the replication package).
+% Embedded: load pgfplots (with the groupplots library), the TikZ library
+% arrows.meta and float in the manuscript preamble, then use
+%   \begingroup
+%   \def\NAPModelEmbedded{1}
+%   \input{Figures/nap_model_channels}
+%   \endgroup
+%
+% The frontier is read from model/nap_frontier_coords.tex, written by
+% code/15_model_frontier.R. Panels (a)-(b) are computed here in closed form.
+
+\ifdefined\NAPModelEmbedded
+  \def\NAPPath{Figures/}
+\else
+  \documentclass[12pt]{article}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{amsmath}
+  \usepackage{float}
+  \usepackage{pgfplots}
+  \usepgfplotslibrary{groupplots}
+  \usetikzlibrary{arrows.meta}
+  \pgfplotsset{compat=1.18}
+  \usepackage[a4paper,margin=2cm]{geometry}
+  \pagestyle{empty}
+  \def\NAPPath{}
+  \begin{document}
+\fi
+
+\begingroup
+\pgfplotsset{compat=1.18}
+\definecolor{napblue}{HTML}{205B83}
+\definecolor{naporange}{HTML}{B55D29}
+\definecolor{napgray}{HTML}{777777}
+
+% Illustrative primitives for panels (a)-(b); not empirical estimates.
+\def\NAPWithinElasticity{2}
+\def\NAPAlphaBefore{0.20}
+\def\NAPAlphaAfter{0.35}
+\def\NAPBaselineEnvelopeShare{0.10}
+\def\NAPSubstituteEta{1}
+\def\NAPComplementEta{-0.5}
+
+% Optimal share s*(a), value of a dollar phi(a), and the envelope relative to
+% baseline with the other nine recipients fixed:
+% B_i(a)/B_i(a0) = [w0 + (1-w0)(phi(a0)/phi(a))^eta]^{-1}.
+\pgfmathdeclarefunction{napshare}{1}{%
+  \pgfmathparse{(#1)^\NAPWithinElasticity /
+    ((#1)^\NAPWithinElasticity + (1-(#1))^\NAPWithinElasticity)}%
+}
+\pgfmathdeclarefunction{napvalue}{1}{%
+  \pgfmathparse{((#1)^\NAPWithinElasticity
+    + (1-(#1))^\NAPWithinElasticity)^(1/(\NAPWithinElasticity-1))}%
+}
+\pgfmathdeclarefunction{napenvelope}{2}{%
+  \pgfmathparse{1/(\NAPBaselineEnvelopeShare
+    + (1-\NAPBaselineEnvelopeShare)
+    * (napvalue(\NAPAlphaBefore)/napvalue(#1))^(#2))}%
+}
+\pgfmathsetmacro{\NAPShareBefore}{napshare(\NAPAlphaBefore)}
+\pgfmathsetmacro{\NAPShareAfter}{napshare(\NAPAlphaAfter)}
+\pgfmathsetmacro{\NAPEnvelopeSubAfter}{%
+  napenvelope(\NAPAlphaAfter,\NAPSubstituteEta)}
+\pgfmathsetmacro{\NAPEnvelopeCompAfter}{%
+  napenvelope(\NAPAlphaAfter,\NAPComplementEta)}
+
+\input{\NAPPath model/nap_frontier_coords}
+
+% Panels (a)-(b) share the alpha axis.
+\pgfplotsset{napalpha/.style={
+  xmin=0,xmax=1,domain=0.001:0.999,samples=201,
+  xtick={0,0.5,1},xticklabels={$0$,$\tfrac12$,$1$},
+  extra x ticks={\NAPAlphaBefore,\NAPAlphaAfter},
+  extra x tick labels={$\alpha_i^0$,$\alpha_i^1$},
+  extra x tick style={tick label style={font=\scriptsize}},
+  xlabel={Adaptation weight, $\alpha_i$},
+}}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1,horizontal sep=1.45cm},
+  width=3.9cm,height=3.9cm,scale only axis,
+  axis lines=left,axis line style={black!70,thin},
+  tick align=outside,tick style={black!60},
+  xlabel style={font=\footnotesize,at={(axis description cs:0.5,-0.22)},anchor=north},
+  ylabel style={font=\footnotesize},tick label style={font=\scriptsize},
+  title style={font=\footnotesize\bfseries,at={(0.5,1.06)},anchor=south,
+    align=center},
+  clip=false,
+  every axis plot/.append style={line width=1.1pt},
+]
+
+% Panel (a): Lemma 1, independent of the across-recipient elasticity.
+\nextgroupplot[napalpha,
+  title={(a) The share always rises},
+  ymin=0,ymax=1,
+  ytick={0,0.25,0.5,0.75,1},
+  ylabel={Adaptation share, $s_i^*$},
+]
+\draw[napgray,dashed,thin] (axis cs:0.5,0)--(axis cs:0.5,1);
+\draw[napgray,densely dotted,thin]
+  (axis cs:\NAPAlphaBefore,0)--(axis cs:\NAPAlphaBefore,\NAPShareBefore);
+\draw[napgray,densely dotted,thin]
+  (axis cs:\NAPAlphaAfter,0)--(axis cs:\NAPAlphaAfter,\NAPShareAfter);
+\addplot[napblue] {napshare(x)};
+\addplot[only marks,mark=*,mark size=2pt,
+  mark options={draw=napblue,fill=white}]
+  coordinates {(\NAPAlphaBefore,\NAPShareBefore)};
+\addplot[only marks,mark=*,mark size=2pt,
+  mark options={draw=napblue,fill=napblue}]
+  coordinates {(\NAPAlphaAfter,\NAPShareAfter)};
+\draw[-{Stealth[length=2mm]},black!75,line width=0.7pt]
+  (axis cs:\NAPAlphaBefore,0.83)--(axis cs:\NAPAlphaAfter,0.83);
+\node[anchor=south,font=\scriptsize] at (axis cs:0.275,0.86) {NAP};
+
+% Panel (b): Lemma 2 and Proposition 1(ii); ten recipients start at the same
+% weight (w0 = 1/10), only recipient i moves.
+\nextgroupplot[napalpha,
+  title={(b) The envelope rises or falls},
+  ymin=0.70,ymax=1.50,
+  ytick={0.75,1,1.25,1.5},
+  ylabel={Envelope (initial $=1$)},
+  legend style={at={(0.5,-0.37)},anchor=north,draw=none,
+    fill=none,font=\scriptsize,legend columns=2,
+    /tikz/every even column/.append style={column sep=6pt}},
+]
+\draw[napgray,dashed,thin] (axis cs:0.5,0.70)--(axis cs:0.5,1.50);
+\draw[black!35,densely dotted,thin] (axis cs:0,1)--(axis cs:1,1);
+\addplot[napblue] {napenvelope(x,\NAPSubstituteEta)};
+\addlegendentry{Substitutes, $\eta=1$}
+\addplot[naporange,dashed] {napenvelope(x,\NAPComplementEta)};
+\addlegendentry{Complements, $\eta=-\tfrac12$}
+\addplot[only marks,mark=*,mark size=2pt,forget plot,
+  mark options={draw=black,fill=white}]
+  coordinates {(\NAPAlphaBefore,1)};
+\addplot[only marks,mark=*,mark size=2pt,forget plot,
+  mark options={draw=napblue,fill=napblue}]
+  coordinates {(\NAPAlphaAfter,\NAPEnvelopeSubAfter)};
+\addplot[only marks,mark=square*,mark size=2pt,forget plot,
+  mark options={draw=naporange,fill=naporange}]
+  coordinates {(\NAPAlphaAfter,\NAPEnvelopeCompAfter)};
+\draw[-{Stealth[length=2mm]},black!75,line width=0.7pt]
+  (axis cs:\NAPAlphaBefore,1.364)--(axis cs:\NAPAlphaAfter,1.364);
+\node[anchor=south,font=\scriptsize] at (axis cs:0.275,1.38) {NAP};
+
+% Panel (c): Proposition 2. Blue fill from the frontier down, then the
+% complements strip (sigma_b < 1) on top; dashed line: sigma_b = 2. The markers
+% are the two economies of panel (b): sigma_c = 2, sigma_b = 1 + eta.
+\nextgroupplot[
+  title={(c) When $E_i$ also rises},
+  xmin=0.2,xmax=3,ymin=0,ymax=10,
+  xtick={1,2,3},ytick={0,1,2,4,6,8,10},
+  xlabel={Within recipients, $\sigma_c$},
+  ylabel={Across recipients, $\sigma_b$},
+]
+\addplot[draw=none,fill=napblue!14,forget plot]
+  coordinates {\NAPFrontierCoords} \closedcycle;
+\addplot[draw=none,fill=naporange!18,forget plot]
+  coordinates {(0.2,0) (3,0) (3,1) (0.2,1)} --cycle;
+\addplot[black!80,line width=1.0pt,forget plot]
+  coordinates {\NAPFrontierCoords};
+\draw[black!45,thin] (axis cs:0.2,1)--(axis cs:3,1);
+\draw[black!60,dashed,thin] (axis cs:0.2,2)--(axis cs:3,2);
+\node[font=\scriptsize,anchor=south east,inner sep=1pt] at (axis cs:3,2)
+  {$\sigma_b=2$};
+\addplot[only marks,mark=*,mark size=2pt,forget plot,
+  mark options={draw=napblue,fill=napblue}] coordinates {(2,2)};
+\addplot[only marks,mark=square*,mark size=2pt,forget plot,
+  mark options={draw=naporange,fill=naporange}] coordinates {(2,0.5)};
+\node[font=\footnotesize] at (axis cs:2.2,4.1) {$E_i$ rises};
+\node[font=\footnotesize] at (axis cs:0.95,8.2) {$E_i$ may fall};
+\node[font=\scriptsize,anchor=north west,inner sep=1pt]
+  at (axis cs:2.62,8.1) {$\bar\sigma_b(\sigma_c)$};
+\end{groupplot}
+\end{tikzpicture}
+
+\caption{NAP adoption always raises the adaptation share, and adaptation commitments too unless donors substitute strongly across recipients. \textit{Notes:} Panels (a) and (b) are illustrative, with parameters $\sigma_c=2$, $\alpha_i^0=0.20$, $\alpha_i^1=0.35$, and ten recipients with the same initial weight, of which only recipient $i$ changes (initial envelope share $\omega_i^0=0.10$). For legibility, the illustrated shift raises the adaptation share from $5.9\%$ to $22.5\%$. Panel (a) plots the optimal adaptation share $s_i^*(\alpha_i)$ (Lemma~\ref{lem:monotone_s}). Panel (b) plots the envelope relative to its initial level, with the global budget and the other recipients' values fixed (Lemma~\ref{lem:envelope_elast}). Open markers denote the initial allocation and filled markers the allocation after adoption; both lie below $\alpha_i=\tfrac12$ (vertical dashed line). Panel (c) plots exact model implications (Proposition~\ref{prop:funding}): for every shift with $\alpha_i^1\le\tfrac12$, adaptation commitments $E_i$ rise below the frontier $\bar\sigma_b(\sigma_c)$, in level and relative to a non-adopter; above it they may fall relative to a non-adopter, although the share still rises. In the orange strip ($\sigma_b<1$) recipients are gross complements. The frontier lies above $\sigma_b=2$ (dashed line), so $\sigma_b\le2$ suffices whatever $\sigma_c$.}
+\label{fig:nap_model_channels}
+\end{figure}
+\endgroup
+
+\ifdefined\NAPModelEmbedded
+  \expandafter\endinput
+\fi
+\end{document}
