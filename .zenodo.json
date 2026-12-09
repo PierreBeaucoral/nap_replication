@@ -1,0 +1,14 @@
+{
+  "title": "Replication package for: Do National Adaptation Plans Attract Adaptation Finance? Evidence from the Composition of Aid",
+  "upload_type": "dataset",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "creators": [
+    {"name": "Beaucoral, Pierre", "affiliation": "Université Clermont Auvergne, CNRS, IRD, CERDI"},
+    {"name": "Goujon, Michaël", "affiliation": "Université Clermont Auvergne, CNRS, IRD, CERDI"},
+    {"name": "Marchand, Sébastien", "affiliation": "Université Clermont Auvergne, CNRS, IRD, CERDI"}
+  ],
+  "description": "<p>Code and data to reproduce every table and figure of Beaucoral, Goujon and Marchand, \"Do National Adaptation Plans Attract Adaptation Finance? Evidence from the Composition of Aid\". The package contains the country-year panels built from the OECD Creditor Reporting System (145 recipients, 2009-2024), the NAP and NAPA submission dates, the World Bank and PVCCI covariates, the R pipeline (run_all.R and code/) and the exhibits it produces. Raw OECD CRS bulk files are not included (4.8 GB; checksums and a from-raw rebuild are provided). EM-DAT data are not included (no redistribution); the exact query is documented. See README.md for data availability, computational requirements and instructions.</p><p>Licences: code under the MIT License; data compiled by the authors, processed panels and exhibits under CC BY 4.0, except the FERDI PVCCI values, which remain under FERDI's terms. Third-party inputs keep their own terms. See LICENSE.</p>",
+  "keywords": ["Adaptation aid", "climate finance", "National Adaptation Plans", "aid allocation", "staggered difference-in-differences", "replication package"]
+}
